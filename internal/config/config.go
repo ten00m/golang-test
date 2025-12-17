@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"net/url"
 	"os"
 )
 
@@ -27,7 +28,18 @@ type DBConfig struct {
 }
 
 func (db DBConfig) ConnString() string {
-	return fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=%s", db.User, db.Password, db.Host, db.Port, db.Name, db.SSLMode)
+	u := url.URL{
+		Scheme: "postgres",
+		User:   url.UserPassword(db.User, db.Password),
+		Host:   fmt.Sprintf("%s:%s", db.Host, db.Port),
+		Path:   "/" + db.Name,
+	}
+
+	q := u.Query()
+	q.Set("sslmode", db.SSLMode)
+	u.RawQuery = q.Encode()
+
+	return u.String()
 }
 
 type Config struct {
