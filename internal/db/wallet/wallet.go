@@ -6,12 +6,17 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/jackc/pgx/v5"
 )
 
 type Wallet struct {
 	ID      uuid.UUID `json:"wallet_id"`
 	Balance float64   `json:"balance"`
+}
+
+type Pool interface {
+	Begin(ctx context.Context) (pgx.Tx, error)
+	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
 }
 
 var ErrInsufficientFunds = errors.New("insufficient funds")
@@ -21,7 +26,7 @@ const (
 	OperationWithdraw = "WITHDRAW"
 )
 
-func GetWalletByID(c context.Context, pool *pgxpool.Pool, walletID uuid.UUID) (*Wallet, error) {
+func GetWalletByID(c context.Context, pool Pool, walletID uuid.UUID) (*Wallet, error) {
 	var wallet Wallet
 	err := pool.QueryRow(c, "SELECT wallet_id, balance FROM wallets WHERE wallet_id = $1", walletID).Scan(&wallet.ID, &wallet.Balance)
 	if err != nil {
@@ -30,7 +35,7 @@ func GetWalletByID(c context.Context, pool *pgxpool.Pool, walletID uuid.UUID) (*
 	return &wallet, nil
 }
 
-func CreateWallet(c context.Context, pool *pgxpool.Pool) (*Wallet, error) {
+func CreateWallet(c context.Context, pool Pool) (*Wallet, error) {
 	var wallet Wallet
 	err := pool.QueryRow(c, "INSERT INTO wallets (balance) VALUES (0) RETURNING wallet_id, balance").Scan(&wallet.ID, &wallet.Balance)
 	if err != nil {
@@ -39,7 +44,7 @@ func CreateWallet(c context.Context, pool *pgxpool.Pool) (*Wallet, error) {
 	return &wallet, nil
 }
 
-func ChangeBalance(c context.Context, pool *pgxpool.Pool, walletID uuid.UUID, operation string, amount float64) (*Wallet, error) {
+func ChangeBalance(c context.Context, pool Pool, walletID uuid.UUID, operation string, amount float64) (*Wallet, error) {
 	if amount <= 0 {
 		return nil, errors.New("amount must be positive")
 	}
