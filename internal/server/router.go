@@ -17,6 +17,7 @@ func RegisterRoutes(e *echo.Echo, pool *pgxpool.Pool) {
 		return c.JSON(http.StatusOK, map[string]string{"status": "ok"})
 	})
 
-	router.POST("/wallets", walletHandler.CreateWallet)
+	router.POST("/wallets/create_wallet", walletHandler.CreateWallet)
 	router.GET("/wallets/:id", walletHandler.GetWallet)
+	router.POST("/wallets", walletHandler.ChangeAmount)
 }
