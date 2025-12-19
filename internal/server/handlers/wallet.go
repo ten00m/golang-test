@@ -49,7 +49,6 @@ func (h *WalletHandler) GetWallet(c echo.Context) error {
 func (h *WalletHandler) ChangeAmount(c echo.Context) error {
 	var req struct {
 		WalletID      string  `json:"walletId"`
-		ValletID      string  `json:"valletId"`
 		OperationType string  `json:"operationType"`
 		Amount        float64 `json:"amount"`
 	}
@@ -58,16 +57,11 @@ func (h *WalletHandler) ChangeAmount(c echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest, "invalid request body")
 	}
 
-	walletIDRaw := req.WalletID
-	if walletIDRaw == "" {
-		walletIDRaw = req.ValletID
-	}
-
-	if walletIDRaw == "" {
+	if req.WalletID == "" {
 		return echo.NewHTTPError(http.StatusBadRequest, "wallet id is required")
 	}
 
-	walletID, err := uuid.Parse(walletIDRaw)
+	walletID, err := uuid.Parse(req.WalletID)
 	if err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, "invalid wallet id")
 	}
