@@ -3,9 +3,11 @@ module github.com/ten00m/golang-test
 go 1.25.4
 
 require (
+	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.7.3
 	github.com/joho/godotenv v1.5.1
 	github.com/labstack/echo/v4 v4.12.0
+	github.com/pashagolub/pgxmock/v3 v3.3.0
 )
 
 require (
