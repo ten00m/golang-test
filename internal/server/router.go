@@ -5,14 +5,18 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/labstack/echo/v4"
+
+	"github.com/ten00m/golang-test/internal/server/handlers"
 )
 
 func RegisterRoutes(e *echo.Echo, pool *pgxpool.Pool) {
-	// Lightweight health check to verify server is running.
-	e.GET("/health", func(c echo.Context) error {
+	walletHandler := handlers.NewWalletHandler(pool)
+	router := e.Group("/api/v1")
+
+	router.GET("/health", func(c echo.Context) error {
 		return c.JSON(http.StatusOK, map[string]string{"status": "ok"})
 	})
 
-	// Placeholder for wallet-related routes; db pool available via closure.
-	_ = pool
+	router.POST("/wallets", walletHandler.CreateWallet)
+	router.GET("/wallets/:id", walletHandler.GetWallet)
 }
